@@ -197,10 +197,10 @@ def avisar(texto):
     token, chat = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if token and chat:
         try:
-            requests.post(f"https://telegram.org{token}/sendMessage",
+            requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
                           data={"chat_id": chat, "text": texto}, timeout=10).raise_for_status()
         except requests.RequestException as e:
-            print("Telegram falló:", type(e)._name_)
+            print("Telegram falló:", type(e).__name__)
 
 
 def mensaje(s, r, hora):
