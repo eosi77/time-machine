@@ -152,25 +152,19 @@ def niveles(o):
 
 def texto_posibilidades(o):
     if not o:
-        return "
-  Sin tendencia clara o sin datos suficientes para simular."
-    return f"
-  Escenario de {o['lado']}: {niveles(o)}
-  {porcentajes(o)}"
+        return "\n  Sin tendencia clara o sin datos suficientes para simular."
+    return f"\n  Escenario de {o['lado']}: {niveles(o)}\n  {porcentajes(o)}"
 
 
 def ranking(resultados):
+    """Ordena por el resultado promedio en R, que pesa ganancias y pérdidas."""
     validos = sorted((x for x in resultados if x[1]), key=lambda x: x[1]["r"], reverse=True)[:TOP]
     if not validos:
         return ""
-    lineas = [f"{i}. {s} ({o['lado']}): {porcentajes(o)}
-   {niveles(o)}"
+    lineas = [f"{i}. {s} ({o['lado']}): {porcentajes(o)}\n   {niveles(o)}"
               for i, (s, o) in enumerate(validos, 1)]
-    aviso = "
-Ninguna tiene promedio positivo." if validos[0][1]["r"] <= 0 else ""
-    return "TIME MACHINE - MEJORES ESCENARIOS
-" + "
-".join(lineas) + aviso
+    aviso = "\nNinguna tiene promedio positivo." if validos[0][1]["r"] <= 0 else ""
+    return "TIME MACHINE - MEJORES ESCENARIOS\n" + "\n".join(lineas) + aviso
 
 
 def analizar(df, cierre_previo):
@@ -203,10 +197,10 @@ def avisar(texto):
     token, chat = os.getenv("TELEGRAM_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
     if token and chat:
         try:
-            requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+            requests.post(f"https://telegram.org{token}/sendMessage",
                           data={"chat_id": chat, "text": texto}, timeout=10).raise_for_status()
         except requests.RequestException as e:
-            print("Telegram falló:", type(e).__name__)
+            print("Telegram falló:", type(e)._name_)
 
 
 def mensaje(s, r, hora):
@@ -218,11 +212,9 @@ def ultima_noticia(simbolo):
     desde = (datetime.now(timezone.utc) - timedelta(hours=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         n = api(f"{DATA}/v1beta1/news", symbols=simbolo, start=desde, limit=1).get("news")
-        return f"
-  Noticia: {n[0]['headline']}" if n else ""
+        return f"\n  Noticia: {n[0]['headline']}" if n else ""
     except requests.RequestException:
-        return "
-  (no se pudieron consultar noticias)"
+        return "\n  (no se pudieron consultar noticias)"
 
 
 def registrar(simbolo, precio, o, ahora):
@@ -247,9 +239,9 @@ def resultado(velas, lado, stop, objetivo):
 
 
 def revisar():
-    """Compara lo que Time Machine estimó con lo que ocurrió y envía resumen."""
+    """Compara lo que el bot estimó con lo que ocurrió."""
     if not os.path.exists(REGISTRO):
-        print("Todavía no hay avisos registrados.")
+        avisar("Time Machine Auditoría: Todavía no hay avisos registrados.")
         return
     reg = pd.read_csv(REGISTRO)
     ahora, filas, cache = datetime.now(NY), [], {}
@@ -270,55 +262,47 @@ def revisar():
         print("Aún no hay días terminados para revisar.")
         return
     res = pd.DataFrame(filas, columns=["fin", "po", "ps"])
-    reporte = (
-        f"[Time Machine - Auditoría]
-"
-        f"Avisos revisados: {len(res)}
-"
-        f"Objetivo: estimado {res.po.mean():.1f}% | real {(res.fin == 'objetivo').mean() * 100:.1f}%
-"
-        f"Stop: estimado {res.ps.mean():.1f}% | real {(res.fin == 'stop').mean() * 100:.1f}%"
-    )
+    reporte = (f"TIME MACHINE - AUDITORÍA ({len(res)} avisos)\n"
+               f"Objetivo: estimado {res.po.mean():.1f}% | real {(res.fin == 'objetivo').mean() * 100:.1f}%\n"
+               f"Stop:     estimado {res.ps.mean():.1f}% | real {(res.fin == 'stop').mean() * 100:.1f}%")
     if len(res) < 100:
-        reporte += "
-Muestra pequeña: aún acumulando datos."
+        reporte += "\nMuestra pequeña: todavía no permite concluir."
     avisar(reporte)
 
 
-def cargar_estado(fecha_hoy):
-    if os.path.exists(ESTADO_FILE):
-        try:
-            with open(ESTADO_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if data.get("fecha") == fecha_hoy:
-                return data
-        except Exception:
-            pass
-    return {"fecha": fecha_hoy, "estados": {}, "alertas": {}, "ranking": 0}
+def cargar_estado():
+    hoy = str(datetime.now(NY).date())
+    if os.path.exists("estado.json"):
+        import json
+        with open("estado.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if data.get("fecha") == hoy:
+            return data
+    return {"fecha": hoy, "estados": {}, "alertas": {}, "ranking": 0}
 
 
 def guardar_estado(estado):
-    with open(ESTADO_FILE, "w", encoding="utf-8") as f:
-        json.dump(estado, f, indent=2)
+    import json
+    with open("estado.json", "w", encoding="utf-8") as f:
+        json.dump(estado, f)
 
 
-def ejecutar_una_vez():
-    """Modo GitHub Actions: revisa el mercado una sola vez y guarda estado."""
-    ahora = datetime.now(NY)
+def ejecutar_turno():
+    """Una pasada única para GitHub Actions."""
     if not api(RELOJ)["is_open"]:
-        print("[Time Machine] Mercado cerrado.")
+        print("Mercado cerrado.")
         return
 
+    ahora = datetime.now(NY)
     if (ahora.hour, ahora.minute) >= HORA_LIMITE:
-        print("[Time Machine] Fuera de horario operativo (después de 15:15 NY).")
+        print("Fuera de horario operativo (después de 15:15 NY).")
         return
 
-    estado = cargar_estado(str(ahora.date()))
+    estado = cargar_estado()
     modelos = {s: preparar(df) for s, df in descargar_historiales().items()}
     snaps = api(f"{DATA}/v2/stocks/snapshots", symbols=",".join(SIMBOLOS), feed="iex")
-
     ahora_ts = time.time()
-    toca_ranking = (ahora_ts - estado.get("ranking", 0)) >= (RANKING_CADA_MIN * 60 - 30)
+    toca_ranking = (ahora_ts - estado["ranking"]) >= RANKING_CADA_MIN * 60
     resultados = []
 
     for s, df in velas_de_hoy().items():
@@ -330,7 +314,9 @@ def ejecutar_una_vez():
             continue
 
         cambio = r["estado"] != estado["estados"].get(s)
-        libre = (ahora_ts - estado["alertas"].get(s, 0)) >= (COOLDOWN_MIN * 60 - 30)
+        libre = (ahora_ts - estado["alertas"].get(s, 0)) >= COOLDOWN_MIN * 60
+        if not (toca_ranking or (cambio and libre)):
+            continue
 
         o = None
         if r["estado"] != "NEUTRAL":
@@ -370,16 +356,15 @@ def demo():
                    for n, largo in (("DEMO_A", True), ("DEMO_B", False))]))
 
 
-if __name__ == "__main__":
+if _name_ == "_main_":
     try:
         if "--demo" in sys.argv:
             demo()
         elif "--revisar" in sys.argv:
             revisar()
         else:
-            ejecutar_una_vez()
+            ejecutar_turno()
     except KeyError as e:
         sys.exit(f"Falta la variable de entorno o el dato {e}")
     except KeyboardInterrupt:
-        print("
-Time Machine detenido.")
+        print("\nTime Machine detenido.")
