@@ -1,0 +1,40 @@
+name: Time Machine Bot
+
+on:
+  schedule:
+    # Cada 5 minutos de lunes a viernes (14:00 a 21:59 UTC cubre 9:00 AM a 4:59 PM NY)
+    - cron: '*/5 14-21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar librerías
+        run: pip install requests pandas
+
+      - name: Ejecutar Time Machine
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python time_machine.py
+
+      - name: Guardar memoria y registro
+        run: |
+          git config user.name "Time Machine Bot"
+          git config user.email "bot@github.com"
+          git add -A
+          git diff --staged --quiet || (git commit -m "Actualizar registro y estado" && git push)
