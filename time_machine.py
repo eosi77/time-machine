@@ -356,7 +356,7 @@ def demo():
                    for n, largo in (("DEMO_A", True), ("DEMO_B", False))]))
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     try:
         if "--demo" in sys.argv:
             demo()
