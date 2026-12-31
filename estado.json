@@ -1,1 +1,1 @@
-{"fecha": "2026-12-31", "estados": {}, "alertas": {}, "ranking": 0}
+{"fecha": "2026-12-31", "estados": {"NVDA": "NEUTRAL", "QQQ": "BAJISTA", "SPY": "BAJISTA", "TSLA": "NEUTRAL", "AAPL": "NEUTRAL", "AMD": "BAJISTA"}, "alertas": {"NVDA": 1798731201.066293, "QQQ": 1798731201.066293, "SPY": 1798731201.066293, "TSLA": 1798731201.066293, "AAPL": 1798731201.066293, "AMD": 1798731201.066293}, "ranking": 1798731201.066293}
