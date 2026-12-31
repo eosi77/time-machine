@@ -9,3 +9,6 @@ fecha,hora,simbolo,lado,entrada,stop,objetivo,prob_objetivo,prob_stop
 2026-12-31,10:33,QQQ,venta en corto,663.07,668.3746,652.4609,11.5,35.7
 2026-12-31,10:33,SPY,venta en corto,724.49,727.8951,717.6798,17.6,43.4
 2026-12-31,10:33,AMD,venta en corto,464.075,474.8879,442.4491,6.3,38.0
+2026-12-31,11:25,NVDA,venta en corto,135.095,137.3916,130.5018,5.6,23.3
+2026-12-31,11:25,TSLA,venta en corto,383.965,389.7245,372.446,2.1,21.4
+2026-12-31,11:25,AAPL,venta en corto,336.33,338.9534,331.0833,4.9,22.9
