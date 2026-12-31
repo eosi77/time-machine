@@ -13,3 +13,5 @@ fecha,hora,simbolo,lado,entrada,stop,objetivo,prob_objetivo,prob_stop
 2026-12-31,11:25,TSLA,venta en corto,383.965,389.7245,372.446,2.1,21.4
 2026-12-31,11:25,AAPL,venta en corto,336.33,338.9534,331.0833,4.9,22.9
 2026-12-31,12:59,TSLA,venta en corto,385.22,390.9983,373.6634,0.2,16.4
+2026-12-31,13:44,AMD,venta en corto,462.37,473.1432,440.8236,0.2,13.5
+2026-12-31,13:44,AAPL,venta en corto,336.58,339.2053,331.3294,0.7,12.2
